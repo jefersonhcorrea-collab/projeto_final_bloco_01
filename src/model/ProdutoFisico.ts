@@ -1,6 +1,6 @@
 import { Produto } from "./Produto";
 
-export class Produtofisico extends Produto {
+export class ProdutoFisico extends Produto {
     private _peso: number;
 
     constructor(id: number, nome: string, preco: number, peso: number){

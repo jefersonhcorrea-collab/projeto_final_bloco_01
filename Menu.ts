@@ -1,6 +1,13 @@
 import readlinesync = require("readline-sync");
+import { ProdutoFisico } from "./src/model/ProdutoFisico";
+import { ProdutoDigital } from "./src/model/ProdutoDigital";
+import { ProdutoController } from "./src/controller/Controller";
+import { ProdutoRepository } from "./src/repository/ProdutoRepository";
 
-export function main() {
+const repository = new ProdutoRepository();
+const controller = new ProdutoController(repository);
+
+function main() {
 
     let opcao: number;
 
@@ -19,40 +26,71 @@ export function main() {
         console.log("            5 - Sair                                 ");
         console.log("                                                     ");
         console.log("*****************************************************");
-       
-        console.log("Entre com a opção desejada: ");
-        opcao = readlinesync.questionInt("");
 
-        if (opcao == 5) {
-            console.log("\nMuito Obrigado pela preferência!");
-            sobre();
-            process.exit(0);
-        }
+        opcao = readlinesync.questionInt("\nEscolha uma opcao: ");
+
 
         switch (opcao) {
             case 1:
-                console.log("\n\nCadastrar Produtos\n\n");
-
+                cadastrarProduto();
                 break;
             case 2:
-                console.log("\n\nListar Produtos\n\n");
-
+                controller.listar();
                 break;
             case 3:
-                console.log("\n\nAtualizar Produtos\n\n");
-
+                atualizarProduto();
                 break;
+
             case 4:
-                console.log("\n\nExcluir Produtos\n\n");
-
+                excluirProduto();
                 break;
+            case 5:
+                console.log("\nA JOTA E-Commerce agradece pela preferência!");
+                process.exit(0);
             default:
-                console.log("\nOpção Inválida!\n");
-
-                break;
+                console.log("\nOpção inválida!");
         }
+        readlinesync.question("\nPressione Enter para continuar...");
     }
+}
 
+function cadastrarProduto() {
+    console.log("\nCadastrar Produto");
+    const id = readlinesync.questionInt("ID: ");
+    const nome = readlinesync.question("Nome: ");
+    const preco = readlinesync.questionFloat("Preco: ");
+    const tipo = readlinesync.questionInt("Tipo (1-Fisico, 2-Digital): ");
+
+
+    if (tipo === 1) {
+        const peso = readlinesync.questionFloat("Peso (kg): ");
+        controller.cadastrar(new ProdutoFisico(id, nome, preco, peso));
+    } else {
+        const tamanhoArquivo = readlinesync.questionFloat("Tamanho do arquivo (MB): ");
+        controller.cadastrar(new ProdutoDigital(id, nome, preco, tamanhoArquivo));
+    }
+}
+
+function atualizarProduto() {
+    console.log("\nAtualizar Produto");
+    const id = readlinesync.questionInt("ID do produto a atualizar: ");
+    const nome = readlinesync.question("Novo nome: ");
+    const preco = readlinesync.questionFloat("Novo preco: ");
+    const tipo = readlinesync.questionInt("Tipo (1-Fisico, 2-Digital): ");
+
+    if (tipo === 1) {
+        const peso = readlinesync.questionFloat("Peso (kg): ");
+        controller.atualizar(id, new ProdutoFisico(id, nome, preco, peso));
+    } else {
+        const tamanhoArquivo = readlinesync.questionFloat("Tamanho do arquivo (MB): ");
+        controller.atualizar(id, new ProdutoDigital(id, nome, preco, tamanhoArquivo));
+    }
+}
+
+function excluirProduto() {
+    console.log("\nExcluir Produto");
+    const id = readlinesync.questionInt("ID do produto a excluir: ");
+    controller.remover(id);
 }
 
 

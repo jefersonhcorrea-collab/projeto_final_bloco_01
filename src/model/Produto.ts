@@ -35,4 +35,6 @@ public set preco(preco: number){
     this._preco = preco;
 }
 
+public abstract exibirDetalhes(): void;
+
 }
